@@ -14,6 +14,7 @@
 
 <VBox xmlns="http://javafx.com/javafx/27"
       xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="teutonic.gestionprotocolos.Controller.CatalogoController"
       spacing="20"
       styleClass="catalogo-root"
       stylesheets="@styles.css">

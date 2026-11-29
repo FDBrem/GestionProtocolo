@@ -44,7 +44,7 @@ public class HelloApplication extends Application {
 
         FXMLLoader fxmlLoader =
                 new FXMLLoader(
-                        HelloApplication.class.getResource("main-view.fxml")
+                        HelloApplication.class.getResource("catalogo-view.fxml")
                 );
 
         Scene scene = new Scene(fxmlLoader.load(), 1600, 900);

@@ -642,3 +642,39 @@
     -fx-font-size: 12px;
     -fx-text-fill: #1F7A83;
 }
+
+.catalogo-tab-active {
+    -fx-background-color: #E2EEF0;
+    -fx-text-fill: #1F5A6B;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent transparent #1F5A6B transparent;
+    -fx-border-width: 0 0 2 0;
+}
+
+/* =========================================
+   CAT-02 - Acciones de tabla
+   ========================================= */
+
+.catalogo-action-button {
+    -fx-background-color: #E8EFF2;
+    -fx-text-fill: #1F5A6B;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 9 6 9;
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+}
+
+.catalogo-action-button:hover {
+    -fx-background-color: #D5E5E9;
+}
+
+.catalogo-message-success {
+    -fx-text-fill: #26734D;
+    -fx-font-weight: bold;
+}
+
+.catalogo-message-error {
+    -fx-text-fill: #B42318;
+    -fx-font-weight: bold;
+}
