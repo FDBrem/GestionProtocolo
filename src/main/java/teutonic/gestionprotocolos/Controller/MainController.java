@@ -5,6 +5,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
 
 import java.io.IOException;
 import java.util.List;
@@ -59,7 +61,22 @@ public class MainController {
     // =========================================================
 
     private AnalysisCardController tarjetaSeleccionada;
+    // =========================================================
+    // NAVEGACIÓN PRINCIPAL
+    // =========================================================
 
+    @FXML
+    private BorderPane mainRoot;
+
+    @FXML
+    private Button nuevoAnalisisButton;
+
+    @FXML
+    private Button catalogosButton;
+
+    // Pantallas
+    private Node pantallaInicio;
+    private Node pantallaCatalogos;
 
     // =========================================================
     // INICIALIZACIÓN
@@ -67,6 +84,9 @@ public class MainController {
 
     @FXML
     public void initialize() {
+
+        // Guardar la pantalla inicial
+        pantallaInicio = mainRoot.getCenter();
 
         cargarMuestrasDeProducto();
         cargarHarinas();
@@ -393,5 +413,63 @@ public class MainController {
             String puntoToma,
             String protocolo
     ) {
+    }
+    // =========================================================
+// NAVEGACIÓN ENTRE PANTALLAS
+// =========================================================
+
+    @FXML
+    private void mostrarCatalogos() {
+
+        try {
+
+            // Cargar la pantalla solamente la primera vez
+            if (pantallaCatalogos == null) {
+
+                FXMLLoader loader = new FXMLLoader(
+                        MainController.class.getResource(
+                                "/teutonic/gestionprotocolos/catalogo-view.fxml"
+                        )
+                );
+
+                pantallaCatalogos = loader.load();
+            }
+
+            // Mostrar catálogo en el área central
+            mainRoot.setCenter(pantallaCatalogos);
+
+            actualizarBotonActivo(catalogosButton);
+
+        } catch (IOException exception) {
+
+            throw new RuntimeException(
+                    "No se pudo cargar la pantalla de catálogos.",
+                    exception
+            );
+        }
+    }
+
+    @FXML
+    private void mostrarNuevoAnalisis() {
+
+        mainRoot.setCenter(pantallaInicio);
+
+        actualizarBotonActivo(nuevoAnalisisButton);
+    }
+
+    private void actualizarBotonActivo(Button botonActivo) {
+
+        nuevoAnalisisButton.getStyleClass()
+                .remove("sidebar-button-active");
+
+        catalogosButton.getStyleClass()
+                .remove("sidebar-button-active");
+
+        if (!botonActivo.getStyleClass()
+                .contains("sidebar-button-active")) {
+
+            botonActivo.getStyleClass()
+                    .add("sidebar-button-active");
+        }
     }
 }

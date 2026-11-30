@@ -11,7 +11,8 @@
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx"
+<BorderPane fx:id="mainRoot"
+            xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="teutonic.gestionprotocolos.Controller.MainController"
             styleClass="application-root">
@@ -44,7 +45,7 @@
                            styleClass="brand-icon"/>
 
                     <VBox spacing="0">
-                        <Label text="LabMicro"
+                        <Label text="MicroLab"
                                styleClass="brand-title"/>
 
                         <Label text="Bonnin Hnos."
@@ -65,7 +66,9 @@
                     <Insets top="32"/>
                 </padding>
 
-                <Button text="＋   Nuevo análisis"
+                <Button fx:id="nuevoAnalisisButton"
+                        text="＋   Nuevo análisis"
+                        onAction="#mostrarNuevoAnalisis"
                         styleClass="sidebar-button sidebar-button-active"
                         maxWidth="Infinity"/>
 
@@ -81,7 +84,9 @@
                         styleClass="sidebar-button"
                         maxWidth="Infinity"/>
 
-                <Button text="▱   Catálogos"
+                <Button fx:id="catalogosButton"
+                        text="▱   Catálogos"
+                        onAction="#mostrarCatalogos"
                         styleClass="sidebar-button"
                         maxWidth="Infinity"/>
 
