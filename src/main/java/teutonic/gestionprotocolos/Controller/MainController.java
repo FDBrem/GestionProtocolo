@@ -23,6 +23,7 @@ import java.util.Map;
 
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 
 public class MainController {
 
@@ -138,22 +139,30 @@ public class MainController {
 
     private void inicializarEncabezado() {
 
-        // Fecha actual en el encabezado superior y en el panel.
-        String fechaActual = LocalDate.now()
-                .format(FORMATO_FECHA);
+        // Fecha actual.
+        actualizarFecha();
 
-        headerDate.setText(fechaActual);
-        formDate.setText(fechaActual + " (hoy)");
+        // Número de protocolo demostrativo.
+        formProtocol.setText("709");
 
-        // Responsables temporales para pruebas.
+        // Permitir solamente números.
+        formProtocol.setTextFormatter(
+                new TextFormatter<String>(change ->
+                        change.getControlNewText().matches("\\d*")
+                                ? change
+                                : null
+                )
+        );
+
+        // Responsables temporales.
         reviewedByCombo.getItems().setAll(
                 "Responsable de laboratorio 1",
                 "Responsable de laboratorio 2",
                 "Responsable de laboratorio 3"
         );
 
-        // Seleccionar inicialmente la primera opción.
-        reviewedByCombo.getSelectionModel().selectFirst();
+        // No seleccionar automáticamente un responsable.
+        reviewedByCombo.getSelectionModel().clearSelection();
     }
 
     // =========================================================
@@ -282,9 +291,7 @@ public class MainController {
 
         selectedFormTitle.setText(formulario.nombre());
 
-        formDate.setText(
-                LocalDate.now().format(FORMATO_FECHA) + " (hoy)"
-        );
+        actualizarFecha();
 
         formMethod.setText(
                 valorOAlternativo(formulario.metodoDefault())
@@ -311,6 +318,14 @@ public class MainController {
                         ? String.valueOf(numeroMuestra)
                         : "-"
         );
+    }
+    private void actualizarFecha() {
+
+        String fechaActual = LocalDate.now()
+                .format(FORMATO_FECHA);
+
+        headerDate.setText(fechaActual);
+        formDate.setText(fechaActual + " (hoy)");
     }
 
     private String formatearPeso(Double peso) {

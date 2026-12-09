@@ -361,7 +361,6 @@
                                                    styleClass="form-data-label"/>
 
                                             <TextField fx:id="formProtocol"
-                                                       text="709"
                                                        promptText="Número de protocolo"
                                                        prefColumnCount="8"
                                                        HBox.hgrow="ALWAYS"/>
