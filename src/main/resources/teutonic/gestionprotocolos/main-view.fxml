@@ -10,6 +10,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TextField?>
 
 <BorderPane fx:id="mainRoot"
             xmlns="http://javafx.com/javafx"
@@ -149,7 +151,8 @@
 
                     </VBox>
 
-                    <Label text="01/11/2026"
+                    <Label fx:id="headerDate"
+                           text="06/12/2026"
                            styleClass="date-badge"/>
 
                 </HBox>
@@ -164,6 +167,7 @@
             <center>
 
                 <HBox spacing="28"
+                      minHeight="0"
                       styleClass="workspace">
 
                     <padding>
@@ -179,6 +183,7 @@
                          ============================================= -->
 
                     <ScrollPane fitToWidth="true"
+                                minHeight="0"
                                 hbarPolicy="NEVER"
                                 vbarPolicy="AS_NEEDED"
                                 styleClass="forms-scroll-pane"
@@ -246,6 +251,7 @@
                     <VBox prefWidth="410"
                           minWidth="380"
                           maxWidth="410"
+                          minHeight="0"
                           spacing="18"
                           styleClass="form-preview">
 
@@ -271,134 +277,152 @@
                         </VBox>
 
 
+
                         <Separator/>
 
+                        <!-- CONTENIDO DESPLAZABLE DEL PANEL DERECHO -->
 
-                        <!-- DATOS -->
+                        <ScrollPane fitToWidth="true"
+                                    minHeight="0"
+                                    hbarPolicy="NEVER"
+                                    vbarPolicy="AS_NEEDED"
+                                    styleClass="form-preview-scroll"
+                                    VBox.vgrow="ALWAYS">
 
-                        <VBox spacing="0"
-                              styleClass="form-data">
+                            <content>
 
-                            <HBox styleClass="form-data-row">
+                                <VBox spacing="18">
 
-                                <Label text="Fecha"
-                                       styleClass="form-data-label"/>
+                                    <!-- DATOS -->
 
-                                <Label fx:id="formDate"
-                                       text="01/11/2026 (hoy)"
-                                       styleClass="form-data-value"
-                                       HBox.hgrow="ALWAYS"/>
+                                    <VBox spacing="0"
+                                          styleClass="form-data">
 
-                            </HBox>
+                                        <!-- FECHA -->
+                                        <HBox styleClass="form-data-row">
+                                            <Label text="Fecha"
+                                                   styleClass="form-data-label"/>
 
+                                            <Label fx:id="formDate"
+                                                   text="06/12/2026 (hoy)"
+                                                   styleClass="form-data-value"
+                                                   HBox.hgrow="ALWAYS"/>
+                                        </HBox>
 
-                            <HBox styleClass="form-data-row">
+                                        <!-- MÉTODO -->
+                                        <HBox styleClass="form-data-row">
+                                            <Label text="Método"
+                                                   styleClass="form-data-label"/>
 
-                                <Label text="Método"
-                                       styleClass="form-data-label"/>
+                                            <Label fx:id="formMethod"
+                                                   text="Malaxado en bolsa estéril"
+                                                   styleClass="form-data-value"
+                                                   HBox.hgrow="ALWAYS"/>
+                                        </HBox>
 
-                                <Label fx:id="formMethod"
-                                       text="Malaxado en bolsa estéril"
-                                       styleClass="form-data-value"
-                                       HBox.hgrow="ALWAYS"/>
+                                        <!-- KIT -->
+                                        <HBox styleClass="form-data-row">
+                                            <Label text="Kit"
+                                                   styleClass="form-data-label"/>
 
-                            </HBox>
+                                            <Label fx:id="formKit"
+                                                   text="Placas Petrifilm 3M"
+                                                   styleClass="form-data-value"
+                                                   HBox.hgrow="ALWAYS"/>
+                                        </HBox>
 
+                                        <!-- PESO -->
+                                        <HBox styleClass="form-data-row">
+                                            <Label text="Peso de muestra"
+                                                   styleClass="form-data-label"/>
 
-                            <HBox styleClass="form-data-row">
+                                            <Label fx:id="formWeight"
+                                                   text="22,5 g"
+                                                   styleClass="form-data-value"
+                                                   HBox.hgrow="ALWAYS"/>
+                                        </HBox>
 
-                                <Label text="Kit"
-                                       styleClass="form-data-label"/>
+                                        <!-- PUNTO DE TOMA -->
+                                        <HBox styleClass="form-data-row">
+                                            <Label text="Punto de toma"
+                                                   styleClass="form-data-label"/>
 
-                                <Label fx:id="formKit"
-                                       text="Placas Petrifilm 3M"
-                                       styleClass="form-data-value"
-                                       HBox.hgrow="ALWAYS"/>
+                                            <Label fx:id="formSamplingPoint"
+                                                   text="Pendiente de definir"
+                                                   styleClass="form-data-value"
+                                                   HBox.hgrow="ALWAYS"/>
+                                        </HBox>
 
-                            </HBox>
+                                        <!-- NÚMERO DE PROTOCOLO -->
+                                        <HBox styleClass="form-data-row"
+                                              alignment="CENTER_LEFT">
 
+                                            <Label text="N° de protocolo"
+                                                   styleClass="form-data-label"/>
 
-                            <HBox styleClass="form-data-row">
+                                            <TextField fx:id="formProtocol"
+                                                       text="709"
+                                                       promptText="Número de protocolo"
+                                                       prefColumnCount="8"
+                                                       HBox.hgrow="ALWAYS"/>
+                                        </HBox>
 
-                                <Label text="Peso de muestra"
-                                       styleClass="form-data-label"/>
+                                        <!-- REVISADO POR -->
+                                        <HBox styleClass="form-data-row"
+                                              alignment="CENTER_LEFT">
 
-                                <Label fx:id="formWeight"
-                                       text="22,5 g"
-                                       styleClass="form-data-value"
-                                       HBox.hgrow="ALWAYS"/>
+                                            <Label text="Revisado por"
+                                                   styleClass="form-data-label"/>
 
-                            </HBox>
+                                            <ComboBox fx:id="reviewedByCombo"
+                                                      promptText="Seleccionar responsable"
+                                                      maxWidth="Infinity"
+                                                      HBox.hgrow="ALWAYS"/>
+                                        </HBox>
 
+                                        <!-- PRÓXIMA MUESTRA -->
+                                        <HBox styleClass="form-data-row">
 
-                            <HBox styleClass="form-data-row">
+                                            <Label text="Próx. muestra N°"
+                                                   styleClass="form-data-label"/>
 
-                                <Label text="Punto de toma"
-                                       styleClass="form-data-label"/>
+                                            <Label fx:id="formNextSample"
+                                                   text="648"
+                                                   styleClass="form-data-value"
+                                                   HBox.hgrow="ALWAYS"/>
+                                        </HBox>
 
-                                <Label fx:id="formSamplingPoint"
-                                       text="Trozado"
-                                       styleClass="form-data-value"
-                                       HBox.hgrow="ALWAYS"/>
+                                    </VBox>
 
-                            </HBox>
+                                    <!-- LÍMITES DE ACEPTACIÓN -->
 
+                                    <VBox spacing="8">
 
-                            <HBox styleClass="form-data-row">
+                                        <Label text="LÍMITES DE ACEPTACIÓN"
+                                               styleClass="form-preview-section-title"/>
 
-                                <Label text="Protocolo"
-                                       styleClass="form-data-label"/>
+                                        <Label text="Staphylococcus &lt; 50 UFC/g"
+                                               styleClass="acceptance-limit"/>
 
-                                <Label fx:id="formProtocol"
-                                       text="Sin N° de protocolo"
-                                       styleClass="form-data-value"
-                                       HBox.hgrow="ALWAYS"/>
+                                        <Label text="Aerobios &lt; 100.000 UFC/g"
+                                               styleClass="acceptance-limit"/>
 
-                            </HBox>
+                                        <Label text="Enterobacterias &lt; 100 UFC/g"
+                                               styleClass="acceptance-limit"/>
 
+                                    </VBox>
 
-                            <HBox styleClass="form-data-row">
+                                </VBox>
 
-                                <Label text="Próx. muestra N°"
-                                       styleClass="form-data-label"/>
+                            </content>
 
-                                <Label fx:id="formNextSample"
-                                       text="648"
-                                       styleClass="form-data-value"
-                                       HBox.hgrow="ALWAYS"/>
+                        </ScrollPane>
 
-                            </HBox>
-
-                        </VBox>
-
-
-                        <!-- LÍMITES -->
-
-                        <VBox spacing="8">
-
-                            <Label text="LÍMITES DE ACEPTACIÓN"
-                                   styleClass="form-preview-section-title"/>
-
-                            <Label text="Staphylococcus &lt; 50 UFC/g"
-                                   styleClass="acceptance-limit"/>
-
-                            <Label text="Aerobios &lt; 100.000 UFC/g"
-                                   styleClass="acceptance-limit"/>
-
-                            <Label text="Enterobacterias &lt; 100 UFC/g"
-                                   styleClass="acceptance-limit"/>
-
-                        </VBox>
-
-
-                        <!-- BOTÓN -->
-
-                        <VBox VBox.vgrow="ALWAYS"/>
+                        <!-- BOTÓN FIJO EN LA PARTE INFERIOR -->
 
                         <Button text="Comenzar carga"
                                 maxWidth="Infinity"
                                 styleClass="primary-action"/>
-
                     </VBox>
 
                 </HBox>

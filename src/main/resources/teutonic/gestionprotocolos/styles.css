@@ -678,3 +678,31 @@
     -fx-text-fill: #B42318;
     -fx-font-weight: bold;
 }
+
+/* Scroll independiente del panel derecho */
+
+.form-preview-scroll {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.form-preview-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.form-preview-scroll > .corner {
+    -fx-background-color: transparent;
+}
+
+.form-preview-scroll {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.form-preview-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.form-preview-scroll > .corner {
+    -fx-background-color: transparent;
+}

@@ -1,17 +1,51 @@
+
 package teutonic.gestionprotocolos.Controller;
 
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.layout.GridPane;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.GridPane;
+
+import teutonic.gestionprotocolos.model.PlantillaFormulario;
+import teutonic.gestionprotocolos.service.PlantillaService;
+import teutonic.gestionprotocolos.service.fake.PlantillaServiceFake;
 
 import java.io.IOException;
+import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
 
 public class MainController {
+
+    // =========================================================
+    // SERVICIO
+    // =========================================================
+
+    private final PlantillaService plantillaService =
+            new PlantillaServiceFake();
+
+    // Datos temporales de números de muestra.
+    // No representan números de protocolo.
+    private static final Map<String, Integer> NUMEROS_MUESTRA = Map.of(
+            "Pollo entero (hisopado)", 69,
+            "CMS", 708,
+            "Suprema", 6,
+            "Partes de Trozado", 648,
+            "Menudos de aves", 685,
+            "Garras y Tronquitos", 685,
+            "Piel de cogote", 58,
+            "Harina de vísceras", 609,
+            "Harina de plumas y sangre", 595
+    );
 
     // =========================================================
     // GRIDS DE FORMULARIOS
@@ -25,7 +59,6 @@ public class MainController {
 
     @FXML
     private GridPane environmentalCardsGrid;
-
 
     // =========================================================
     // PANEL DERECHO
@@ -50,19 +83,19 @@ public class MainController {
     private Label formSamplingPoint;
 
     @FXML
-    private Label formProtocol;
+    private TextField formProtocol;
+
+    @FXML
+    private ComboBox<String> reviewedByCombo;
+
+    @FXML
+    private Label headerDate;
 
     @FXML
     private Label formNextSample;
 
-
     // =========================================================
-    // ESTADO
-    // =========================================================
-
-    private AnalysisCardController tarjetaSeleccionada;
-    // =========================================================
-    // NAVEGACIÓN PRINCIPAL
+    // NAVEGACIÓN
     // =========================================================
 
     @FXML
@@ -74,9 +107,17 @@ public class MainController {
     @FXML
     private Button catalogosButton;
 
-    // Pantallas
     private Node pantallaInicio;
     private Node pantallaCatalogos;
+
+    // =========================================================
+    // ESTADO
+    // =========================================================
+
+    private AnalysisCardController tarjetaSeleccionada;
+
+    private static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     // =========================================================
     // INICIALIZACIÓN
@@ -85,237 +126,93 @@ public class MainController {
     @FXML
     public void initialize() {
 
-        // Guardar la pantalla inicial
         pantallaInicio = mainRoot.getCenter();
 
-        cargarMuestrasDeProducto();
-        cargarHarinas();
-        cargarMonitoreoAmbiental();
+        inicializarEncabezado();
 
-        // Selección inicial
-        FormularioDemo formularioInicial = formulariosProducto().get(3);
+        cargarFormularios();
 
-        actualizarPanel(formularioInicial);
+        plantillaService.buscarFormularioPorId(4)
+                .ifPresent(this::actualizarPanel);
     }
 
+    private void inicializarEncabezado() {
+
+        // Fecha actual en el encabezado superior y en el panel.
+        String fechaActual = LocalDate.now()
+                .format(FORMATO_FECHA);
+
+        headerDate.setText(fechaActual);
+        formDate.setText(fechaActual + " (hoy)");
+
+        // Responsables temporales para pruebas.
+        reviewedByCombo.getItems().setAll(
+                "Responsable de laboratorio 1",
+                "Responsable de laboratorio 2",
+                "Responsable de laboratorio 3"
+        );
+
+        // Seleccionar inicialmente la primera opción.
+        reviewedByCombo.getSelectionModel().selectFirst();
+    }
 
     // =========================================================
-    // MUESTRAS DE PRODUCTO
+    // CARGA DE FORMULARIOS
     // =========================================================
 
-    private void cargarMuestrasDeProducto() {
+    private void cargarFormularios() {
 
-        List<FormularioDemo> formularios = formulariosProducto();
+        List<PlantillaFormulario> formularios =
+                plantillaService.listarFormularios();
 
-        for (int i = 0; i < formularios.size(); i++) {
+        cargarPorFamilia(
+                formularios,
+                "PRODUCTO",
+                productCardsGrid
+        );
 
-            FormularioDemo formulario = formularios.get(i);
+        cargarPorFamilia(
+                formularios,
+                "HARINA",
+                flourCardsGrid
+        );
+
+        cargarPorFamilia(
+                formularios,
+                "AMBIENTAL",
+                environmentalCardsGrid
+        );
+    }
+
+    private void cargarPorFamilia(
+            List<PlantillaFormulario> formularios,
+            String familia,
+            GridPane grid) {
+
+        List<PlantillaFormulario> filtrados = formularios.stream()
+                .filter(f -> familia.equals(f.familia()))
+                .toList();
+
+        for (int i = 0; i < filtrados.size(); i++) {
 
             agregarTarjeta(
-                    formulario,
-                    productCardsGrid,
+                    filtrados.get(i),
+                    grid,
                     i % 3,
                     i / 3
             );
         }
     }
 
-
     // =========================================================
-    // HARINAS
-    // =========================================================
-
-    private void cargarHarinas() {
-
-        List<FormularioDemo> formularios = List.of(
-
-                new FormularioDemo(
-                        "Harina de vísceras",
-                        "Salmonella spp · por bolsón",
-                        609,
-                        "Salmonella spp",
-                        "Placa selectiva",
-                        "25 g",
-                        "Recepción",
-                        "Sin N° de protocolo"
-                ),
-
-                new FormularioDemo(
-                        "Harina de plumas y sangre",
-                        "Salmonella spp · por bolsón",
-                        595,
-                        "Salmonella spp",
-                        "Placa selectiva",
-                        "25 g",
-                        "Recepción",
-                        "Sin N° de protocolo"
-                )
-        );
-
-        for (int i = 0; i < formularios.size(); i++) {
-
-            agregarTarjeta(
-                    formularios.get(i),
-                    flourCardsGrid,
-                    i % 3,
-                    i / 3
-            );
-        }
-    }
-
-
-    // =========================================================
-    // MONITOREO AMBIENTAL
-    // =========================================================
-
-    private void cargarMonitoreoAmbiental() {
-
-        List<FormularioDemo> formularios = List.of(
-
-                new FormularioDemo(
-                        "Aerobios ambiente",
-                        "Recuento por contacto (UFC/cm²)",
-                        0,
-                        "Aerobios",
-                        "Placa de contacto",
-                        "-",
-                        "Ambiente",
-                        "Planilla por fecha"
-                ),
-
-                new FormularioDemo(
-                        "Listeria",
-                        "Hisopos · PCR · resultado cualitativo",
-                        0,
-                        "Listeria",
-                        "PCR",
-                        "-",
-                        "Ambiente",
-                        "Planilla por fecha"
-                ),
-
-                new FormularioDemo(
-                        "Mohos y levaduras",
-                        "Hisopado de superficies (UFC/cm²)",
-                        0,
-                        "Mohos y levaduras",
-                        "Placa de contacto",
-                        "-",
-                        "Superficie",
-                        "Planilla por fecha"
-                )
-        );
-
-        for (int i = 0; i < formularios.size(); i++) {
-
-            agregarTarjeta(
-                    formularios.get(i),
-                    environmentalCardsGrid,
-                    i % 3,
-                    i / 3
-            );
-        }
-    }
-
-
-    // =========================================================
-    // DATOS DE PRODUCTOS
-    // =========================================================
-
-    private List<FormularioDemo> formulariosProducto() {
-
-        return List.of(
-
-                new FormularioDemo(
-                        "Pollo entero (hisopado)",
-                        "Coliformes · E. coli",
-                        69,
-                        "Coliformes / E. coli",
-                        "Hisopado",
-                        "-",
-                        "Pollo entero",
-                        "Sin N° de protocolo"
-                ),
-
-                new FormularioDemo(
-                        "CMS",
-                        "Aerobios · E. coli · Salmonella · Huesos",
-                        708,
-                        "Aerobios / E. coli / Salmonella",
-                        "Malaxado",
-                        "25 g",
-                        "CMS",
-                        "Sin N° de protocolo"
-                ),
-
-                new FormularioDemo(
-                        "Suprema",
-                        "Aerobios · E. coli · Salmonella",
-                        6,
-                        "Aerobios / E. coli / Salmonella",
-                        "Malaxado",
-                        "25 g",
-                        "Suprema",
-                        "Sin N° de protocolo"
-                ),
-
-                new FormularioDemo(
-                        "Partes de Trozado",
-                        "Enterobacterias · Staphylococcus · Aerobios",
-                        648,
-                        "Malaxado en bolsa estéril",
-                        "Placas Petrifilm 3M",
-                        "22,5 g",
-                        "Trozado",
-                        "Sin N° de protocolo"
-                ),
-
-                new FormularioDemo(
-                        "Menudos de aves",
-                        "Enterobacterias · Staphylococcus · Aerobios",
-                        685,
-                        "Malaxado en bolsa estéril",
-                        "Placas Petrifilm 3M",
-                        "22,5 g",
-                        "Menudos",
-                        "Sin N° de protocolo"
-                ),
-
-                new FormularioDemo(
-                        "Garras y Tronquitos",
-                        "Enterobacterias · Staphylococcus · Aerobios",
-                        685,
-                        "Malaxado en bolsa estéril",
-                        "Placas Petrifilm 3M",
-                        "22,5 g",
-                        "Garras y Tronquitos",
-                        "Sin N° de protocolo"
-                ),
-
-                new FormularioDemo(
-                        "Piel de cogote",
-                        "Salmonella spp",
-                        58,
-                        "Salmonella spp",
-                        "Hisopado",
-                        "-",
-                        "Piel de cogote",
-                        "Sin N° de protocolo"
-                )
-        );
-    }
-
-
-    // =========================================================
-    // CREACIÓN DE TARJETA
+    // CREACIÓN DE TARJETAS
     // =========================================================
 
     private void agregarTarjeta(
-            FormularioDemo formulario,
+            PlantillaFormulario formulario,
             GridPane grid,
             int columna,
-            int fila
-    ) {
+            int fila) {
 
         try {
 
@@ -330,10 +227,21 @@ public class MainController {
             AnalysisCardController controller =
                     loader.getController();
 
+            String determinaciones = formulario.analisis()
+                    .stream()
+                    .map(a -> a.analisis().nombre())
+                    .reduce((a, b) -> a + " · " + b)
+                    .orElse("Sin determinaciones");
+
+            int numeroMuestra = NUMEROS_MUESTRA.getOrDefault(
+                    formulario.nombre(),
+                    0
+            );
+
             controller.setData(
                     formulario.nombre(),
-                    formulario.determinaciones(),
-                    formulario.numeroMuestra()
+                    determinaciones,
+                    numeroMuestra
             );
 
             controller.setOnClick(() -> {
@@ -343,7 +251,6 @@ public class MainController {
                 }
 
                 controller.setSelected(true);
-
                 tarjetaSeleccionada = controller;
 
                 actualizarPanel(formulario);
@@ -351,9 +258,8 @@ public class MainController {
 
             grid.add(card, columna, fila);
 
-            // Selección inicial
-            if (formulario.nombre().equals("Partes de Trozado")) {
-
+            // Selección visual inicial.
+            if (formulario.idPlantilla() == 4) {
                 controller.setSelected(true);
                 tarjetaSeleccionada = controller;
             }
@@ -368,62 +274,77 @@ public class MainController {
         }
     }
 
-
     // =========================================================
     // ACTUALIZACIÓN DEL PANEL DERECHO
     // =========================================================
 
-    private void actualizarPanel(FormularioDemo formulario) {
+    private void actualizarPanel(PlantillaFormulario formulario) {
 
         selectedFormTitle.setText(formulario.nombre());
 
-        formDate.setText("01/11/2026 (hoy)");
+        formDate.setText(
+                LocalDate.now().format(FORMATO_FECHA) + " (hoy)"
+        );
 
-        formMethod.setText(formulario.metodo());
+        formMethod.setText(
+                valorOAlternativo(formulario.metodoDefault())
+        );
 
-        formKit.setText(formulario.kit());
+        formKit.setText(
+                valorOAlternativo(formulario.equipoDefault())
+        );
 
-        formWeight.setText(formulario.peso());
+        formWeight.setText(formatearPeso(
+                formulario.pesoMuestraG()
+        ));
 
-        formSamplingPoint.setText(formulario.puntoToma());
+        // El punto de toma todavía no forma parte de PlantillaFormulario.
+        formSamplingPoint.setText("Pendiente de definir");
 
-        formProtocol.setText(formulario.protocolo());
+        int numeroMuestra = NUMEROS_MUESTRA.getOrDefault(
+                formulario.nombre(),
+                0
+        );
 
-        if (formulario.numeroMuestra() > 0) {
-            formNextSample.setText(
-                    String.valueOf(formulario.numeroMuestra())
-            );
-        } else {
-            formNextSample.setText("-");
+        formNextSample.setText(
+                numeroMuestra > 0
+                        ? String.valueOf(numeroMuestra)
+                        : "-"
+        );
+    }
+
+    private String formatearPeso(Double peso) {
+
+        if (peso == null) {
+            return "No especificado";
         }
+
+        NumberFormat formato =
+                NumberFormat.getNumberInstance(
+                        Locale.forLanguageTag("es-AR")
+                );
+
+        return formato.format(peso) + " g";
     }
 
+    private String valorOAlternativo(String valor) {
 
-    // =========================================================
-    // MODELO TEMPORAL DE UI
-    // =========================================================
+        if (valor == null || valor.isBlank()) {
+            return "No especificado";
+        }
 
-    private record FormularioDemo(
-            String nombre,
-            String determinaciones,
-            int numeroMuestra,
-            String metodo,
-            String kit,
-            String peso,
-            String puntoToma,
-            String protocolo
-    ) {
+        return valor;
     }
+
     // =========================================================
-// NAVEGACIÓN ENTRE PANTALLAS
-// =========================================================
+    // NAVEGACIÓN ENTRE PANTALLAS
+    // =========================================================
 
     @FXML
     private void mostrarCatalogos() {
 
         try {
 
-            // Cargar la pantalla solamente la primera vez
             if (pantallaCatalogos == null) {
 
                 FXMLLoader loader = new FXMLLoader(
@@ -435,7 +356,6 @@ public class MainController {
                 pantallaCatalogos = loader.load();
             }
 
-            // Mostrar catálogo en el área central
             mainRoot.setCenter(pantallaCatalogos);
 
             actualizarBotonActivo(catalogosButton);

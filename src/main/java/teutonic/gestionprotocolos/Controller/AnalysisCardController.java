@@ -24,6 +24,7 @@ public class AnalysisCardController {
             PseudoClass.getPseudoClass("selected");
 
 
+
     public void setData(
             String nombre,
             String determinaciones,
@@ -31,10 +32,14 @@ public class AnalysisCardController {
     ) {
         nombreLabel.setText(nombre);
         determinacionesLabel.setText(determinaciones);
+
         muestraLabel.setText(
-                "Próx. muestra N° " + numeroMuestra
+                numeroMuestra > 0
+                        ? "Próx. muestra N° " + numeroMuestra
+                        : "Muestra sin asignar"
         );
     }
+
 
     public void setSelected(boolean selected) {
 
